@@ -1,0 +1,24 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+	<div class="container">
+		<p>© {year} {site.name} · Fatto con Astro e pubblicato su GitHub Pages</p>
+	</div>
+</footer>
+
+<style>
+	.footer {
+		border-top: 1px solid var(--border);
+		padding-block: 2rem;
+		color: var(--muted);
+		font-size: 0.9rem;
+		text-align: center;
+	}
+
+	.footer p {
+		margin: 0;
+	}
+</style>

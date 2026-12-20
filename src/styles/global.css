@@ -1,0 +1,264 @@
+/* ---------- Variabili ---------- */
+:root {
+	--bg: #0b1120;
+	--bg-soft: #111a2e;
+	--card: #15203a;
+	--border: #24304d;
+	--text: #e6ebf5;
+	--muted: #9aa6bf;
+	--accent: #5eead4;
+	--accent-2: #a78bfa;
+	--radius: 16px;
+	--nav-h: 64px;
+	--max-w: 1100px;
+	--font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--mono: ui-monospace, 'SF Mono', Menlo, monospace;
+	color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font);
+	font-size: 1.05rem;
+	line-height: 1.65;
+	background: var(--bg);
+	color: var(--text);
+	-webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+	display: block;
+	max-width: 100%;
+}
+
+a {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.2;
+	margin: 0 0 0.5em;
+}
+
+p {
+	margin: 0 0 1em;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+.skip-link {
+	position: absolute;
+	left: 1rem;
+	top: -100px;
+	z-index: 100;
+	background: var(--accent);
+	color: var(--bg);
+	padding: 0.5rem 1rem;
+	border-radius: 8px;
+}
+
+.skip-link:focus {
+	top: 1rem;
+}
+
+/* ---------- Layout ---------- */
+.container {
+	width: min(var(--max-w), 100% - 2.5rem);
+	margin-inline: auto;
+}
+
+.section {
+	padding-block: clamp(4rem, 10vw, 7rem);
+	scroll-margin-top: var(--nav-h);
+}
+
+.section-title {
+	font-size: clamp(1.8rem, 4vw, 2.6rem);
+	margin-bottom: 0.3em;
+}
+
+.section-title span {
+	color: var(--accent);
+	font-family: var(--mono);
+	font-size: 0.6em;
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+.section-lead {
+	color: var(--muted);
+	max-width: 60ch;
+	margin-bottom: 2.5rem;
+}
+
+/* ---------- Pulsanti ed etichette ---------- */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.75rem 1.4rem;
+	border-radius: 999px;
+	font-weight: 600;
+	border: 1px solid var(--accent);
+	color: var(--accent);
+	background: transparent;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background 0.2s,
+		color 0.2s,
+		transform 0.2s;
+}
+
+.btn:hover {
+	text-decoration: none;
+	transform: translateY(-2px);
+}
+
+.btn-primary {
+	background: var(--accent);
+	color: var(--bg);
+}
+
+.btn-primary:hover {
+	background: #99f6e4;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+.tags li {
+	font-family: var(--mono);
+	font-size: 0.78rem;
+	padding: 0.2rem 0.6rem;
+	border-radius: 999px;
+	background: rgba(94, 234, 212, 0.1);
+	color: var(--accent);
+}
+
+/* ---------- Barra di avanzamento dello scroll ---------- */
+.scroll-progress {
+	position: fixed;
+	inset: 0 0 auto 0;
+	height: 3px;
+	z-index: 60;
+	background: linear-gradient(90deg, var(--accent), var(--accent-2));
+	transform-origin: left;
+	transform: scaleX(0);
+}
+
+/* ---------- Animazioni ---------- */
+@keyframes reveal {
+	from {
+		opacity: 0;
+		transform: translateY(40px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes grow-x {
+	to {
+		transform: scaleX(1);
+	}
+}
+
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Elementi che compaiono mentre scorri: solo CSS, nessun JavaScript */
+	@supports (animation-timeline: view()) {
+		.reveal {
+			animation: reveal linear both;
+			animation-timeline: view();
+			animation-range: entry 5% cover 30%;
+		}
+
+		.reveal-group > * {
+			animation: reveal linear both;
+			animation-timeline: view();
+			animation-range: entry 5% cover 25%;
+		}
+
+		.reveal-group > *:nth-child(2) {
+			animation-range: entry 15% cover 30%;
+		}
+
+		.reveal-group > *:nth-child(3) {
+			animation-range: entry 25% cover 35%;
+		}
+
+		.reveal-group > *:nth-child(4) {
+			animation-range: entry 35% cover 40%;
+		}
+
+		.scroll-progress {
+			animation: grow-x linear both;
+			animation-timeline: scroll(root);
+		}
+	}
+
+	/* Entrata della hero al caricamento */
+	.intro > * {
+		animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+
+	.intro > *:nth-child(2) {
+		animation-delay: 0.12s;
+	}
+
+	.intro > *:nth-child(3) {
+		animation-delay: 0.24s;
+	}
+
+	.intro > *:nth-child(4) {
+		animation-delay: 0.36s;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}

@@ -1,0 +1,105 @@
+---
+import { site } from '../data/site';
+---
+
+<section id="home" class="hero">
+	<div class="container intro">
+		<p class="hello">Ciao, sono</p>
+		<h1>{site.name}<span class="dot">.</span></h1>
+		<p class="tagline">
+			{site.role} a Pisa. {site.tagline}
+		</p>
+		<div class="actions">
+			<a class="btn btn-primary" href="#projects">Guarda i progetti</a>
+			<a class="btn" href="#contact">Contattami</a>
+		</div>
+	</div>
+	<a class="scroll-hint" href="#about" aria-label="Scorri alla sezione Chi sono">
+		<span>Scorri</span>
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+			<path d="M12 5v14M5 12l7 7 7-7"></path>
+		</svg>
+	</a>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		min-height: calc(100svh - var(--nav-h));
+		display: grid;
+		align-items: center;
+		overflow: hidden;
+	}
+
+	/* Bagliore di sfondo */
+	.hero::before {
+		content: '';
+		position: absolute;
+		inset: -20% -10% auto auto;
+		width: 60vmax;
+		height: 60vmax;
+		background: radial-gradient(circle, rgba(167, 139, 250, 0.18), transparent 60%);
+		pointer-events: none;
+	}
+
+	.hello {
+		font-family: var(--mono);
+		color: var(--accent);
+		margin-bottom: 0.5rem;
+	}
+
+	h1 {
+		font-size: clamp(2.8rem, 9vw, 5.5rem);
+		letter-spacing: -0.03em;
+		margin-bottom: 1rem;
+	}
+
+	.dot {
+		color: var(--accent);
+	}
+
+	.tagline {
+		font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+		color: var(--muted);
+		max-width: 38ch;
+		margin-bottom: 2rem;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.scroll-hint {
+		position: absolute;
+		left: 50%;
+		bottom: 2rem;
+		translate: -50% 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+		color: var(--muted);
+		font-size: 0.8rem;
+		letter-spacing: 0.3em;
+		text-transform: uppercase;
+	}
+
+	.scroll-hint:hover {
+		text-decoration: none;
+		color: var(--accent);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.scroll-hint svg {
+			animation: bounce 1.8s ease-in-out infinite;
+		}
+	}
+
+	@keyframes bounce {
+		50% {
+			transform: translateY(6px);
+		}
+	}
+</style>

@@ -1,0 +1,56 @@
+---
+import { skillGroups } from '../data/site';
+---
+
+<section id="skills" class="section">
+	<div class="container">
+		<h2 class="section-title reveal"><span>02.</span>Competenze</h2>
+		<p class="section-lead reveal">Gli strumenti che uso di più, dal telefono al cloud.</p>
+		<div class="grid reveal-group">
+			{
+				skillGroups.map((g) => (
+					<article class="card">
+						<div class="icon" aria-hidden="true">{g.icon}</div>
+						<h3>{g.title}</h3>
+						<ul class="tags">
+							{g.items.map((i) => <li>{i}</li>)}
+						</ul>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+		gap: 1.25rem;
+	}
+
+	.card {
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 1.5rem;
+		transition:
+			border-color 0.25s,
+			translate 0.25s;
+	}
+
+	.card:hover {
+		border-color: var(--accent);
+		translate: 0 -4px;
+	}
+
+	.icon {
+		font-size: 1.8rem;
+		margin-bottom: 0.75rem;
+	}
+
+	h3 {
+		font-size: 1.15rem;
+		margin-bottom: 1rem;
+	}
+</style>

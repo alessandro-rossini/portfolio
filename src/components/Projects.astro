@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+import ProjectDialog from './ProjectDialog.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section id="projects" class="section">
+	<div class="container">
+		<h2 class="section-title reveal"><span>03.</span>Progetti</h2>
+		<p class="section-lead reveal">
+			Una selezione di quello che ho costruito. Clicca su un progetto per vedere problema, architettura e cosa ho
+			imparato.
+		</p>
+		<ul class="grid reveal-group">
+			{
+				projects.map((p) => (
+					<li>
+						<ProjectCard project={p} />
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	{projects.map((p, i) => <ProjectDialog project={p} prev={projects[i - 1]} next={projects[i + 1]} />)}
+</section>
+
+<script>
+	// Apre e chiude le finestre dei progetti. Lo "stato" è l'attributo open del <dialog>.
+	let opener: HTMLElement | null = null; // scheda da cui si è partiti, per restituirle il focus
+
+	function openDialog(id: string, from?: HTMLElement) {
+		const dialog = document.getElementById(id) as HTMLDialogElement | null;
+		if (!dialog) return;
+		document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+		if (from && !from.closest('dialog')) opener = from;
+		dialog.showModal();
+		dialog.scrollTop = 0;
+		history.replaceState(null, '', `#${id.replace('dialog-', '')}`);
+	}
+
+	document.addEventListener('click', (e) => {
+		const target = e.target as HTMLElement;
+		const openBtn = target.closest<HTMLElement>('[data-open]');
+		if (openBtn) return openDialog(openBtn.dataset.open!, openBtn);
+
+		if (target.closest('[data-close]')) return target.closest('dialog')?.close();
+
+		// Clic sullo sfondo scuro fuori dalla finestra
+		if (target instanceof HTMLDialogElement) target.close();
+	});
+
+	document.querySelectorAll<HTMLDialogElement>('.project-dialog').forEach((dialog) => {
+		dialog.addEventListener('close', () => {
+			if (document.querySelector('dialog[open]')) return; // si è passati a un altro progetto
+			history.replaceState(null, '', '#projects');
+			opener?.focus();
+		});
+	});
+
+	// Link diretto a un progetto, es. alessandro-rossini.dev/#studybuddy
+	const fromHash = location.hash.slice(1);
+	if (fromHash && document.getElementById(`dialog-${fromHash}`)) {
+		document.getElementById('projects')?.scrollIntoView();
+		openDialog(`dialog-${fromHash}`);
+	}
+</script>
+
+<style>
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 1.25rem;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	/* Blocca lo scroll della pagina dietro la finestra aperta */
+	:global(html:has(dialog[open])) {
+		overflow: hidden;
+	}
+</style>

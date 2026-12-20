@@ -1,0 +1,159 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<section id="contact" class="section">
+	<div class="container contact reveal">
+		<h2 class="section-title"><span>05.</span>Contatti</h2>
+		<p class="section-lead">
+			Cerco un lavoro part-time come sviluppatore mobile o web da affiancare alla magistrale. Se hai un progetto o una
+			posizione aperta, scrivimi.
+		</p>
+
+		<div class="email-box">
+			<a class="btn btn-primary" href={`mailto:${site.email}`}>Scrivimi una email</a>
+			<button class="btn copy" type="button" data-email={site.email}>
+				<span class="label">Copia indirizzo</span>
+			</button>
+		</div>
+		<p class="email">{site.email}</p>
+
+		<ul class="links">
+			<li>
+				<a class="social" href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
+					<Icon name="linkedin" />
+					<span class="chip" aria-hidden="true">LinkedIn</span>
+				</a>
+			</li>
+			<li>
+				<a class="social" href={site.github} target="_blank" rel="noopener" aria-label="GitHub">
+					<Icon name="github" />
+					<span class="chip" aria-hidden="true">GitHub</span>
+				</a>
+			</li>
+			<li>
+				<a class="social" href={`mailto:${site.email}`} aria-label="Email">
+					<Icon name="email" />
+					<span class="chip" aria-hidden="true">Email</span>
+				</a>
+			</li>
+		</ul>
+	</div>
+</section>
+
+<script>
+	function setupCopy() {
+		document.querySelectorAll<HTMLButtonElement>('.copy').forEach((btn) => {
+			btn.addEventListener('click', async () => {
+				const label = btn.querySelector('.label')!;
+				try {
+					await navigator.clipboard.writeText(btn.dataset.email ?? '');
+					label.textContent = 'Copiato!';
+				} catch {
+					label.textContent = 'Copia non riuscita';
+				}
+				setTimeout(() => (label.textContent = 'Copia indirizzo'), 2000);
+			});
+		});
+	}
+
+	setupCopy();
+</script>
+
+<style>
+	.contact {
+		text-align: center;
+		max-width: 680px;
+	}
+
+	.section-lead {
+		margin-inline: auto;
+	}
+
+	.email-box {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.email {
+		margin-top: 1rem;
+		font-family: var(--mono);
+		color: var(--muted);
+	}
+
+	.links {
+		display: flex;
+		justify-content: center;
+		gap: 1rem;
+		list-style: none;
+		padding: 0;
+		margin: 2rem 0 2.5rem;
+	}
+
+	.social {
+		display: grid;
+		place-items: center;
+		width: 3.2rem;
+		height: 3.2rem;
+		border-radius: 50%;
+		border: 1px solid var(--border);
+		background: var(--card);
+		color: var(--muted);
+		transition:
+			color 0.2s,
+			border-color 0.2s,
+			background 0.2s,
+			translate 0.2s;
+	}
+
+	/* Chip con il nome che compare sotto l'icona al passaggio del mouse o con la tastiera */
+	.social {
+		position: relative;
+	}
+
+	.chip {
+		position: absolute;
+		top: calc(100% + 0.6rem);
+		left: 50%;
+		translate: -50% -4px;
+		padding: 0.2rem 0.65rem;
+		border-radius: 999px;
+		background: var(--text);
+		color: var(--bg);
+		font-size: 0.78rem;
+		font-weight: 600;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			opacity 0.2s,
+			translate 0.2s;
+	}
+
+	/* Piccola freccia verso l'icona */
+	.chip::before {
+		content: '';
+		position: absolute;
+		bottom: 100%;
+		left: 50%;
+		translate: -50% 0;
+		border: 5px solid transparent;
+		border-bottom-color: var(--text);
+	}
+
+	.social:hover .chip,
+	.social:focus-visible .chip {
+		opacity: 1;
+		translate: -50% 0;
+	}
+
+	.social:hover {
+		color: var(--bg);
+		background: var(--accent);
+		border-color: var(--accent);
+		translate: 0 -3px;
+	}
+</style>

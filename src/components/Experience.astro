@@ -1,0 +1,224 @@
+---
+import { experience } from '../data/site';
+---
+
+<section id="experience" class="section">
+	<div class="container">
+		<h2 class="section-title reveal"><span>04.</span>Percorso</h2>
+		<p class="section-lead reveal">Studio, lavoro e prossimi passi.</p>
+		<div class="timeline">
+			<span class="line" aria-hidden="true"></span>
+			<ol class="items">
+			{
+				experience.map((e) => (
+					<li class:list={['item', 'reveal', { upcoming: e.upcoming }]}>
+						<span class="period">{e.period}</span>
+						<h3>{e.title}</h3>
+						<p class="place">{e.place}</p>
+						<p>{e.text}</p>
+						{e.details && (
+							<details>
+								<summary>Mostra dettagli</summary>
+								<div class="details-body">
+									{e.details.map((d) => (
+										<div class="group">
+											<h4>{d.label}</h4>
+											<ul>
+												{d.items.map((i) => (
+													<li>{i}</li>
+												))}
+											</ul>
+										</div>
+									))}
+								</div>
+							</details>
+						)}
+					</li>
+				))
+			}
+			</ol>
+		</div>
+	</div>
+</section>
+
+<style>
+	.timeline {
+		position: relative;
+		padding-left: 2rem;
+		max-width: 760px;
+	}
+
+	.items {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	/* La linea verticale si "disegna" mentre scorri */
+	.line {
+		position: absolute;
+		left: 0.45rem;
+		top: 0.5rem;
+		bottom: 0.5rem;
+		width: 2px;
+		background: linear-gradient(var(--accent), var(--accent-2));
+		transform-origin: top;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.line {
+				animation: draw linear both;
+				animation-timeline: view();
+				animation-range: entry 20% cover 60%;
+			}
+		}
+	}
+
+	@keyframes draw {
+		from {
+			transform: scaleY(0);
+		}
+		to {
+			transform: scaleY(1);
+		}
+	}
+
+	.item {
+		position: relative;
+		padding-bottom: 2.5rem;
+	}
+
+	.item::before {
+		content: '';
+		position: absolute;
+		left: -2rem;
+		top: 0.35rem;
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 50%;
+		background: var(--bg);
+		border: 2px solid var(--accent);
+	}
+
+	.item.upcoming::before {
+		border-style: dashed;
+		border-color: var(--accent-2);
+	}
+
+	.period {
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		color: var(--accent);
+	}
+
+	h3 {
+		font-size: 1.2rem;
+		margin: 0.25rem 0;
+	}
+
+	.place {
+		color: var(--text);
+		opacity: 0.8;
+		margin-bottom: 0.4rem;
+	}
+
+	p {
+		color: var(--muted);
+	}
+
+	/* "Mostra dettagli": <details> nativo, si apre e chiude senza JavaScript */
+	details {
+		margin-top: -0.25rem;
+	}
+
+	summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		cursor: pointer;
+		list-style: none;
+		color: var(--accent);
+		font-weight: 600;
+		font-size: 0.95rem;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary::after {
+		content: '';
+		width: 0.45rem;
+		height: 0.45rem;
+		border-right: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
+		rotate: 45deg;
+		translate: 0 -2px;
+		transition: rotate 0.2s;
+	}
+
+	details[open] summary::after {
+		rotate: 225deg;
+		translate: 0 2px;
+	}
+
+	details[open] summary {
+		font-size: 0;
+	}
+
+	details[open] summary::before {
+		content: 'Nascondi dettagli';
+		font-size: 0.95rem;
+	}
+
+	summary:hover {
+		text-decoration: underline;
+	}
+
+	.details-body {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 1rem 2rem;
+		margin-top: 1rem;
+		padding: 1.25rem 1.5rem;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		details[open] .details-body {
+			animation: open 0.25s ease-out;
+		}
+	}
+
+	@keyframes open {
+		from {
+			opacity: 0;
+			translate: 0 -6px;
+		}
+	}
+
+	h4 {
+		margin: 0 0 0.4rem;
+		font-size: 0.8rem;
+		font-family: var(--mono);
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--accent-2);
+	}
+
+	.group ul {
+		list-style: disc;
+		margin: 0;
+		padding-left: 1.1rem;
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+
+	.group li + li {
+		margin-top: 0.25rem;
+	}
+</style>

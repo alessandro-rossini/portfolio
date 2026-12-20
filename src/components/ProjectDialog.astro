@@ -1,0 +1,217 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+	prev?: CollectionEntry<'projects'>;
+	next?: CollectionEntry<'projects'>;
+}
+
+const { project, prev, next } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, category, year, tech, emoji, github, demo } = project.data;
+---
+
+<!-- <dialog> nativo: Esc per chiudere, focus gestito dal browser, nessuna libreria -->
+<dialog id={`dialog-${project.id}`} class="project-dialog" aria-labelledby={`title-${project.id}`}>
+	<div class="inner">
+		<button type="button" class="close" data-close aria-label="Chiudi">✕</button>
+
+		<header>
+			<span class="emoji" aria-hidden="true">{emoji}</span>
+			<div>
+				<p class="meta">{category} · {year}</p>
+				<h2 id={`title-${project.id}`}>{title}</h2>
+			</div>
+		</header>
+		<p class="summary">{summary}</p>
+		<ul class="tags">
+			{tech.map((t) => <li>{t}</li>)}
+		</ul>
+
+		<div class="body">
+			<Content />
+		</div>
+
+		{
+			(github || demo) && (
+				<p class="links">
+					{github && (
+						<a class="btn" href={github} target="_blank" rel="noopener">
+							Codice su GitHub ↗
+						</a>
+					)}
+					{demo && (
+						<a class="btn btn-primary" href={demo} target="_blank" rel="noopener">
+							Demo ↗
+						</a>
+					)}
+				</p>
+			)
+		}
+
+		<nav class="pager" aria-label="Altri progetti">
+			{prev ? <button type="button" data-open={`dialog-${prev.id}`}>← {prev.data.title}</button> : <span />}
+			{next && <button type="button" data-open={`dialog-${next.id}`}>{next.data.title} →</button>}
+		</nav>
+	</div>
+</dialog>
+
+<style>
+	.project-dialog {
+		width: min(760px, 100% - 2rem);
+		max-height: min(88vh, 900px);
+		padding: 0;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--card);
+		color: var(--text);
+		overscroll-behavior: contain;
+	}
+
+	.project-dialog::backdrop {
+		background: rgba(5, 8, 16, 0.7);
+	}
+
+	/* Apertura con dissolvenza e leggero zoom, solo CSS */
+	@media (prefers-reduced-motion: no-preference) {
+		.project-dialog,
+		.project-dialog::backdrop {
+			transition:
+				opacity 0.25s,
+				scale 0.25s,
+				overlay 0.25s allow-discrete,
+				display 0.25s allow-discrete;
+			opacity: 0;
+		}
+
+		.project-dialog {
+			scale: 0.96;
+		}
+
+		.project-dialog[open],
+		.project-dialog[open]::backdrop {
+			opacity: 1;
+			scale: 1;
+		}
+
+		@starting-style {
+			.project-dialog[open],
+			.project-dialog[open]::backdrop {
+				opacity: 0;
+			}
+
+			.project-dialog[open] {
+				scale: 0.96;
+			}
+		}
+	}
+
+	.inner {
+		--pad: clamp(1.5rem, 4vw, 2.5rem);
+		position: relative;
+		padding: var(--pad) var(--pad) 0;
+	}
+
+	.close {
+		position: sticky;
+		top: 0;
+		float: right;
+		width: 2.4rem;
+		height: 2.4rem;
+		margin: -0.5rem -0.5rem 0 0;
+		border-radius: 50%;
+		border: 1px solid var(--border);
+		background: var(--bg-soft);
+		color: var(--text);
+		font-size: 1rem;
+		cursor: pointer;
+	}
+
+	.close:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	header {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+
+	.emoji {
+		font-size: 2.6rem;
+	}
+
+	.meta {
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		color: var(--accent-2);
+		margin: 0;
+	}
+
+	h2 {
+		font-size: 1.7rem;
+		margin: 0;
+	}
+
+	.summary {
+		font-size: 1.1rem;
+	}
+
+	.body {
+		margin-top: 1.5rem;
+		color: var(--muted);
+	}
+
+	.body :global(h3) {
+		font-size: 1.15rem;
+		color: var(--text);
+		margin-top: 1.8rem;
+	}
+
+	.body :global(strong) {
+		color: var(--text);
+	}
+
+	.body :global(ul) {
+		padding-left: 1.2rem;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		margin: 2rem 0 0;
+	}
+
+	/* Sempre visibile in fondo alla finestra, anche mentre si scorre il testo */
+	.pager {
+		position: sticky;
+		bottom: 0;
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		margin: 2rem calc(var(--pad) * -1) 0;
+		padding: 1rem var(--pad);
+		background: var(--card);
+		border-top: 1px solid var(--border);
+		box-shadow: 0 -12px 24px -12px rgba(0, 0, 0, 0.5);
+	}
+
+	.pager button {
+		background: none;
+		border: none;
+		padding: 0.25rem 0;
+		color: var(--accent);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.pager button:hover {
+		text-decoration: underline;
+	}
+</style>

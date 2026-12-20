@@ -1,0 +1,161 @@
+---
+import { site, sections } from '../data/site';
+
+interface Props {
+	isHome?: boolean;
+}
+
+const { isHome = false } = Astro.props;
+// Nella home i link sono àncore (#about), nelle altre pagine riportano alla home (/#about)
+const prefix = isHome ? '' : '/';
+---
+
+<header class="navbar">
+	<nav class="container nav-inner" aria-label="Sezioni">
+		<a class="brand" href={isHome ? '#home' : '/'} aria-label="Torna all’inizio">{site.initials}</a>
+		<ul class="tabs">
+			{
+				sections.map((s) => (
+					<li>
+						<a class="tab" href={`${prefix}#${s.id}`} data-section={s.id}>
+							{s.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+</header>
+
+<script>
+	// La tab attiva segue la sezione visibile al centro dello schermo.
+	// Lo "stato" è solo la classe .active sul link: niente React.
+	let observer: IntersectionObserver | undefined;
+
+	function setupActiveTab() {
+		observer?.disconnect();
+		const tabs = document.querySelectorAll<HTMLAnchorElement>('.tab');
+		tabs.forEach((t) => {
+			t.classList.remove('active');
+			t.removeAttribute('aria-current');
+		});
+
+		const sections = document.querySelectorAll<HTMLElement>('main section[id]');
+		if (!sections.length) return;
+
+		observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					tabs.forEach((t) => {
+						const isActive = t.dataset.section === entry.target.id;
+						t.classList.toggle('active', isActive);
+						if (isActive) {
+							t.setAttribute('aria-current', 'true');
+							// Su telefono porta in vista la tab attiva nella riga scorrevole.
+							// Si scorre solo la riga delle tab: scrollIntoView sulla pagina
+							// interromperebbe lo scroll dell'utente e lo farebbe andare a scatti.
+							const list = t.closest<HTMLElement>('.tabs');
+							if (list && list.scrollWidth > list.clientWidth) {
+								list.scrollTo({
+									left: t.offsetLeft - (list.clientWidth - t.offsetWidth) / 2,
+									behavior: 'smooth',
+								});
+							}
+						} else {
+							t.removeAttribute('aria-current');
+						}
+					});
+				}
+			},
+			{ rootMargin: '-45% 0px -50% 0px' },
+		);
+
+		sections.forEach((s) => observer!.observe(s));
+	}
+
+	setupActiveTab();
+</script>
+
+<style>
+	.navbar {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		height: var(--nav-h);
+		/* Sfondo quasi pieno invece di backdrop-filter: blur, che ricalcola la sfocatura
+		   a ogni pixel di scroll ed è la causa più comune di scatti */
+		background: rgba(11, 17, 32, 0.94);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.nav-inner {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+	}
+
+	.brand {
+		flex: none;
+		font-family: var(--mono);
+		font-weight: 700;
+		color: var(--text);
+		border: 2px solid var(--accent);
+		border-radius: 10px;
+		padding: 0.1rem 0.45rem;
+	}
+
+	.brand:hover {
+		text-decoration: none;
+		color: var(--accent);
+	}
+
+	.tabs {
+		position: relative; /* serve a offsetLeft nello script */
+		display: flex;
+		gap: 0.25rem;
+		margin: 0 0 0 auto;
+		padding: 0;
+		list-style: none;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.tabs::-webkit-scrollbar {
+		display: none;
+	}
+
+	.tab {
+		display: block;
+		white-space: nowrap;
+		padding: 0.45rem 0.9rem;
+		border-radius: 999px;
+		color: var(--muted);
+		font-size: 0.95rem;
+		transition:
+			color 0.25s,
+			background 0.25s;
+	}
+
+	.tab:hover {
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.tab.active {
+		color: var(--bg);
+		background: var(--accent);
+	}
+
+	@media (max-width: 640px) {
+		.nav-inner {
+			gap: 0.75rem;
+		}
+
+		.tab {
+			padding: 0.4rem 0.7rem;
+			font-size: 0.9rem;
+		}
+	}
+</style>
