@@ -65,7 +65,7 @@ import { experience } from '../data/site';
 	}
 
 	.item:last-child {
-		padding-bottom: 0;
+		padding-bottom: 1.5rem;
 	}
 
 	/* Pallino */
@@ -90,7 +90,7 @@ import { experience } from '../data/site';
 	}
 
 	/* Tratto di linea dal pallino di questa voce a quello della successiva */
-	.item:not(:last-child)::after {
+	.item::after {
 		content: '';
 		position: absolute;
 		left: calc(var(--x) - var(--gutter));
@@ -103,19 +103,30 @@ import { experience } from '../data/site';
 		transform-origin: top;
 	}
 
-	/* I tratti si "disegnano" uno dopo l'altro quando il percorso entra nello schermo */
+	/* Sotto l'ultima voce la linea continua e sfuma, come un percorso che va avanti */
+	.item:last-child::after {
+		bottom: 0;
+		background: linear-gradient(var(--accent), transparent);
+	}
+
+	/* La linea si disegna in modo graduale dall'alto verso il basso quando il percorso
+	   entra nello schermo: ogni tratto parte quando finisce il precedente */
 	@media (prefers-reduced-motion: no-preference) {
 		:global(.js) .item::after {
 			transform: scaleY(0);
-			transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+			transition: transform 0.7s linear;
 		}
 
 		:global(.js) .item:nth-child(2)::after {
-			transition-delay: 0.5s;
+			transition-delay: 0.7s;
 		}
 
 		:global(.js) .item:nth-child(3)::after {
-			transition-delay: 1s;
+			transition-delay: 1.4s;
+		}
+
+		:global(.js) .item:nth-child(4)::after {
+			transition-delay: 2.1s;
 		}
 
 		:global(.js) .timeline:global(.is-visible) .item::after {
