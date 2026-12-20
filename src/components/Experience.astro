@@ -7,7 +7,6 @@ import { experience } from '../data/site';
 		<h2 class="section-title reveal"><span>04.</span>Percorso</h2>
 		<p class="section-lead reveal">Studio, lavoro e prossimi passi.</p>
 		<div class="timeline">
-			<span class="line" aria-hidden="true"></span>
 			<ol class="items">
 			{
 				experience.map((e) => (
@@ -42,9 +41,15 @@ import { experience } from '../data/site';
 </section>
 
 <style>
+	/* Timeline: pallini e linea usano la stessa colonna (--x) e sono centrati con translate,
+	   così restano allineati con qualsiasi schermo e zoom */
 	.timeline {
+		--x: 9px; /* centro della colonna di pallini e linea */
+		--dot: 14px;
+		--dot-top: 0.3rem;
+		--gutter: 2.25rem; /* spazio tra la colonna e il testo */
 		position: relative;
-		padding-left: 2rem;
+		padding-left: var(--gutter);
 		max-width: 760px;
 	}
 
@@ -54,49 +59,68 @@ import { experience } from '../data/site';
 		padding: 0;
 	}
 
-	/* La linea verticale si "disegna" mentre scorri */
-	.line {
-		position: absolute;
-		left: 0.45rem;
-		top: 0.5rem;
-		bottom: 0.5rem;
-		width: 2px;
-		background: linear-gradient(var(--accent), var(--accent-2));
-		transform-origin: top;
-	}
-
-	/* La linea si "disegna" quando il percorso entra nello schermo */
-	@media (prefers-reduced-motion: no-preference) {
-		:global(.js) .line {
-			transform: scaleY(0);
-			transition: transform 1.4s cubic-bezier(0.3, 0.7, 0.2, 1);
-		}
-
-		:global(.js) .timeline:global(.is-visible) .line {
-			transform: scaleY(1);
-		}
-	}
-
 	.item {
 		position: relative;
 		padding-bottom: 2.5rem;
 	}
 
+	.item:last-child {
+		padding-bottom: 0;
+	}
+
+	/* Pallino */
 	.item::before {
 		content: '';
 		position: absolute;
-		left: -2rem;
-		top: 0.35rem;
-		width: 0.9rem;
-		height: 0.9rem;
+		left: calc(var(--x) - var(--gutter));
+		top: var(--dot-top);
+		width: var(--dot);
+		height: var(--dot);
+		translate: -50% 0;
 		border-radius: 50%;
 		background: var(--bg);
 		border: 2px solid var(--accent);
+		box-sizing: border-box;
+		z-index: 1;
 	}
 
 	.item.upcoming::before {
 		border-style: dashed;
 		border-color: var(--accent-2);
+	}
+
+	/* Tratto di linea dal pallino di questa voce a quello della successiva */
+	.item:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		left: calc(var(--x) - var(--gutter));
+		top: calc(var(--dot-top) + var(--dot) + 4px);
+		bottom: calc(4px - var(--dot-top));
+		width: 2px;
+		translate: -50% 0;
+		border-radius: 2px;
+		background: linear-gradient(var(--accent), var(--accent-2));
+		transform-origin: top;
+	}
+
+	/* I tratti si "disegnano" uno dopo l'altro quando il percorso entra nello schermo */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .item::after {
+			transform: scaleY(0);
+			transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+		}
+
+		:global(.js) .item:nth-child(2)::after {
+			transition-delay: 0.5s;
+		}
+
+		:global(.js) .item:nth-child(3)::after {
+			transition-delay: 1s;
+		}
+
+		:global(.js) .timeline:global(.is-visible) .item::after {
+			transform: scaleY(1);
+		}
 	}
 
 	.period {
