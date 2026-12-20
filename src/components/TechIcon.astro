@@ -4,21 +4,22 @@ import { skillIcons } from '../data/skill-icons';
 
 interface Props {
 	name: string;
-	/** Lato della piastrella in px */
+	/** Lato della piastrella in px (in alternativa: variabile CSS --icon-size sul contenitore) */
 	size?: number;
+	/** Dove appare il chip con il nome */
+	chip?: 'bottom' | 'top';
 	/** true se deve essere raggiungibile con Tab (false dentro elementi già cliccabili) */
 	focusable?: boolean;
 }
 
-const { name, size = 46, focusable = true } = Astro.props;
+const { name, size, chip = 'bottom', focusable = true } = Astro.props;
 const icon = skillIcons[name];
-const iconSize = Math.round(size * 0.55);
 ---
 
-<span class="tech-icon" style={`--size: ${size}px`} role="img" aria-label={name} tabindex={focusable ? 0 : undefined}>
+<span class:list={['tech-icon', { 'chip-top': chip === 'top' }]} style={size ? `--icon-size: ${size}px` : undefined} role="img" aria-label={name} tabindex={focusable ? 0 : undefined}>
 	{
 		icon ? (
-			<svg viewBox={icon.viewBox} width={iconSize} height={iconSize} fill={icon.color} aria-hidden="true">
+			<svg viewBox={icon.viewBox} fill={icon.color} aria-hidden="true">
 				<path d={icon.path} />
 			</svg>
 		) : (
@@ -33,9 +34,9 @@ const iconSize = Math.round(size * 0.55);
 		position: relative;
 		display: grid;
 		place-items: center;
-		width: var(--size);
-		height: var(--size);
-		border-radius: calc(var(--size) * 0.27);
+		width: var(--icon-size, 46px);
+		height: var(--icon-size, 46px);
+		border-radius: calc(var(--icon-size, 46px) * 0.27);
 		background: var(--bg-soft);
 		border: 1px solid var(--border);
 		cursor: default;
@@ -51,6 +52,11 @@ const iconSize = Math.round(size * 0.55);
 		outline: none;
 		/* sopra le icone vicine, così il chip non finisce sotto */
 		z-index: 2;
+	}
+
+	svg {
+		width: 55%;
+		height: 55%;
 	}
 
 	.fallback {
@@ -89,6 +95,20 @@ const iconSize = Math.round(size * 0.55);
 		translate: -50% 0;
 		border: 5px solid transparent;
 		border-bottom-color: var(--text);
+	}
+
+	/* Variante con il chip sopra l'icona */
+	.chip-top .chip {
+		top: auto;
+		bottom: calc(100% + 0.55rem);
+		translate: -50% 4px;
+	}
+
+	.chip-top .chip::before {
+		bottom: auto;
+		top: 100%;
+		border-bottom-color: transparent;
+		border-top-color: var(--text);
 	}
 
 	.tech-icon:hover .chip,

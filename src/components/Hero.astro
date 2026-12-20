@@ -28,13 +28,18 @@ const count = techIcons.length;
 			</div>
 			<ul class="orbit" aria-label="Tecnologie che uso">
 				{
-					techIcons.map((name, i) => (
-						<li style={`--angle: ${(360 / count) * i - 90}deg; --delay: ${i * -0.7}s`}>
+					techIcons.map((name, i) => {
+						const angle = (360 / count) * i - 90;
+						// Nella metà bassa del cerchio il chip va sopra, così non copre il titolo
+						const lower = Math.sin((angle * Math.PI) / 180) > 0.1;
+						return (
+						<li style={`--angle: ${angle}deg; --delay: ${i * -0.7}s`}>
 							<span class="tech">
-								<TechIcon name={name} size={44} focusable={false} />
+								<TechIcon name={name} chip={lower ? 'top' : 'bottom'} focusable={false} />
 							</span>
 						</li>
-					))
+						);
+					})
 				}
 			</ul>
 		</div>
@@ -154,6 +159,7 @@ const count = techIcons.length;
 	}
 
 	.orbit {
+		--icon-size: 44px;
 		position: absolute;
 		inset: 0;
 		margin: 0;
@@ -253,9 +259,8 @@ const count = techIcons.length;
 			--radius: calc(var(--size) / 2 + 26px);
 		}
 
-		.tech {
-			width: 36px;
-			height: 36px;
+		.orbit {
+			--icon-size: 36px;
 		}
 
 		.tech svg {
