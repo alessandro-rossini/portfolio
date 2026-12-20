@@ -262,3 +262,35 @@ p {
 		scroll-behavior: auto;
 	}
 }
+
+/* ---------- Ripiego per i browser senza animation-timeline ----------
+   (es. Safari prima della versione 26): lo script in Layout.astro aggiunge la classe
+   .io-reveal a <html> e .is-visible agli elementi quando entrano nello schermo. */
+@media (prefers-reduced-motion: no-preference) {
+	.io-reveal .reveal,
+	.io-reveal .reveal-group > * {
+		opacity: 0;
+		translate: 0 40px;
+		transition:
+			opacity 0.7s ease-out,
+			translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+
+	.io-reveal .reveal-group > *:nth-child(2) {
+		transition-delay: 0.1s;
+	}
+
+	.io-reveal .reveal-group > *:nth-child(3) {
+		transition-delay: 0.2s;
+	}
+
+	.io-reveal .reveal-group > *:nth-child(4) {
+		transition-delay: 0.3s;
+	}
+
+	.io-reveal .reveal.is-visible,
+	.io-reveal .reveal-group > .is-visible {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
