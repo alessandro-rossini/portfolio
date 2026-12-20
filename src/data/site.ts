@@ -44,7 +44,7 @@ export const skillGroups = [
 	{
 		title: 'Web',
 		icon: '🌐',
-		items: ['HTML e CSS', 'JavaScript', 'TypeScript', 'React', 'Astro'],
+		items: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Astro'],
 	},
 	{
 		title: 'Backend e database',
