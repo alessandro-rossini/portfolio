@@ -26,7 +26,13 @@ export const sections = [
 export const about = [
 	'Studio Informatica all’Università di Pisa. Mi piace creare app che posso usare ogni giorno sul mio telefono, e capire come tutti i pezzi dietro (server, database, cloud) lavorano insieme.',
 	'Durante la triennale ho scelto gli esami di sviluppo di app mobili e web, e il prossimo passo è la laurea magistrale in ICT Solutions Architect: voglio imparare a progettare sistemi completi, non solo a scriverne il codice.',
-	'Fuori dallo schermo mi trovi in skate sul lungarno.',
+];
+
+// Hobby: tre o quattro bastano. Skate è vero, gli altri sono FITTIZI: sostituiscili con i tuoi.
+export const hobbies = [
+	{ emoji: '🛹', title: 'Skate', text: 'Appena posso sono sul lungarno a provare trick nuovi.' },
+	{ emoji: '🎧', title: 'Musica', text: 'Playlist diverse per studiare, programmare e andare in skate.' },
+	{ emoji: '✈️', title: 'Viaggi', text: 'Mi piace scoprire città nuove, possibilmente a piedi.' },
 ];
 
 export const highlights = [
