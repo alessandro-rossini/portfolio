@@ -1,5 +1,5 @@
 ---
-// Icona di una tecnologia: al passaggio del mouse (o con il focus) compare sotto un chip con il nome.
+// Icona di una tecnologia: col mouse il nome compare accanto al cursore, con la tastiera in un chip sotto.
 import { skillIcons } from '../data/skill-icons';
 
 interface Props {
@@ -16,7 +16,7 @@ const { name, size, chip = 'bottom', focusable = true } = Astro.props;
 const icon = skillIcons[name];
 ---
 
-<span class:list={['tech-icon', { 'chip-top': chip === 'top' }]} style={size ? `--icon-size: ${size}px` : undefined} role="img" aria-label={name} tabindex={focusable ? 0 : undefined}>
+<span class:list={['tech-icon', { 'chip-top': chip === 'top' }]} data-cursor-label={name} style={size ? `--icon-size: ${size}px` : undefined} role="img" aria-label={name} tabindex={focusable ? 0 : undefined}>
 	{
 		icon ? (
 			<svg viewBox={icon.viewBox} fill={icon.color} aria-hidden="true">
@@ -111,9 +111,87 @@ const icon = skillIcons[name];
 		border-top-color: var(--text);
 	}
 
-	.tech-icon:hover .chip,
+	/* Col mouse il nome segue il cursore (script sotto); il chip resta solo per chi usa la tastiera */
 	.tech-icon:focus-visible .chip {
 		opacity: 1;
 		translate: -50% 0;
 	}
 </style>
+
+<style is:global>
+	/* Etichetta che segue il cursore: un solo elemento per tutta la pagina */
+	.cursor-label {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 1000;
+		padding: 0.2rem 0.65rem;
+		border-radius: 999px;
+		background: var(--text);
+		color: var(--bg);
+		font-family: var(--font);
+		font-size: 0.78rem;
+		font-weight: 600;
+		line-height: 1.4;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.15s;
+		box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8);
+	}
+
+	.cursor-label.is-visible {
+		opacity: 1;
+	}
+</style>
+
+<script>
+	// Mostra il nome dell'icona accanto al cursore e lo fa muovere con il mouse.
+	const label = document.createElement('div');
+	label.className = 'cursor-label';
+	label.setAttribute('aria-hidden', 'true');
+	document.body.append(label);
+
+	const OFFSET_X = 14;
+	const OFFSET_Y = 18;
+
+	function move(e: PointerEvent) {
+		// Se l'etichetta uscirebbe a destra, la mettiamo a sinistra del cursore
+		const w = label.offsetWidth;
+		const x = e.clientX + OFFSET_X + w > window.innerWidth - 8 ? e.clientX - OFFSET_X - w : e.clientX + OFFSET_X;
+		// Dentro un <dialog> con transform, "fixed" è relativo al dialog: togliamo la sua posizione
+		let dx = 0;
+		let dy = 0;
+		const host = label.parentElement;
+		if (host && host !== document.body) {
+			const r = host.getBoundingClientRect();
+			dx = r.left + host.clientLeft;
+			dy = r.top + host.clientTop;
+		}
+		label.style.translate = `${x - dx}px ${e.clientY + OFFSET_Y - dy}px`;
+	}
+
+	document.addEventListener('pointerover', (e) => {
+		if (e.pointerType === 'touch') return;
+		const target = (e.target as HTMLElement).closest<HTMLElement>('[data-cursor-label]');
+		if (!target) return label.classList.remove('is-visible');
+		// Un <dialog> aperto sta sopra a tutto: l'etichetta deve stare dentro di lui per vedersi
+		const host = target.closest('dialog[open]') ?? document.body;
+		if (label.parentElement !== host) host.append(label);
+		label.textContent = target.dataset.cursorLabel ?? '';
+		move(e);
+		label.classList.add('is-visible');
+	});
+
+	document.addEventListener('pointermove', (e) => {
+		if (label.classList.contains('is-visible')) move(e);
+	});
+
+	document.addEventListener('pointerout', (e) => {
+		const to = e.relatedTarget as HTMLElement | null;
+		if (!to?.closest('[data-cursor-label]')) label.classList.remove('is-visible');
+	});
+
+	// Scorrendo, l'icona si sposta via da sotto il cursore: nascondiamo l'etichetta
+	window.addEventListener('scroll', () => label.classList.remove('is-visible'), { passive: true });
+</script>
