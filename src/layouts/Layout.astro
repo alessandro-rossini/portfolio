@@ -31,9 +31,9 @@ const {
 		<meta property="og:description" content={description} />
 		<meta property="og:type" content="website" />
 		<title>{title}</title>
-		<!-- Deciso subito, prima che la pagina compaia, per evitare un lampeggio -->
+		<!-- Aggiunto prima che la pagina compaia, per evitare un lampeggio -->
 		<script is:inline>
-			if (!CSS.supports('animation-timeline: view()')) document.documentElement.classList.add('io-reveal');
+			document.documentElement.classList.add('js');
 		</script>
 	</head>
 	<body>
@@ -46,21 +46,21 @@ const {
 		<Footer />
 
 		<script>
-			// Se il browser non supporta le animazioni legate allo scroll (animation-timeline),
-			// le comparse vengono fatte con IntersectionObserver + classi CSS.
-			if (document.documentElement.classList.contains('io-reveal')) {
-				const observer = new IntersectionObserver(
-					(entries) => {
-						for (const entry of entries) {
-							if (!entry.isIntersecting) continue;
+			// Comparse allo scroll: .is-visible quando l'elemento entra, tolta quando esce del tutto,
+			// così l'animazione si ripete ogni volta che ci torni sopra.
+			const observer = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
 							entry.target.classList.add('is-visible');
-							observer.unobserve(entry.target);
+						} else if (!entry.isIntersecting) {
+							entry.target.classList.remove('is-visible');
 						}
-					},
-					{ rootMargin: '0px 0px -10% 0px' },
-				);
-				document.querySelectorAll('.reveal, .reveal-group > *').forEach((el) => observer.observe(el));
-			}
+					}
+				},
+				{ threshold: [0, 0.15] },
+			);
+			document.querySelectorAll('.reveal, .reveal-group > *, .timeline').forEach((el) => observer.observe(el));
 		</script>
 	</body>
 </html>

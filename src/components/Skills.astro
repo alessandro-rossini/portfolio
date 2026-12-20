@@ -9,13 +9,15 @@ import { skillGroups } from '../data/site';
 		<div class="grid reveal-group">
 			{
 				skillGroups.map((g) => (
-					<article class="card">
+					<div>
+						<article class="card">
 						<div class="icon" aria-hidden="true">{g.icon}</div>
 						<h3>{g.title}</h3>
 						<ul class="tags">
 							{g.items.map((i) => <li>{i}</li>)}
 						</ul>
-					</article>
+						</article>
+					</div>
 				))
 			}
 		</div>
@@ -34,6 +36,7 @@ import { skillGroups } from '../data/site';
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 		padding: 1.5rem;
+		height: 100%;
 		transition:
 			border-color 0.25s,
 			translate 0.25s;

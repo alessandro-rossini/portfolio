@@ -65,21 +65,14 @@ import { experience } from '../data/site';
 		transform-origin: top;
 	}
 
+	/* La linea si "disegna" quando il percorso entra nello schermo */
 	@media (prefers-reduced-motion: no-preference) {
-		@supports (animation-timeline: view()) {
-			.line {
-				animation: draw linear both;
-				animation-timeline: view();
-				animation-range: entry 20% cover 60%;
-			}
-		}
-	}
-
-	@keyframes draw {
-		from {
+		:global(.js) .line {
 			transform: scaleY(0);
+			transition: transform 1.4s cubic-bezier(0.3, 0.7, 0.2, 1);
 		}
-		to {
+
+		:global(.js) .timeline:global(.is-visible) .line {
 			transform: scaleY(1);
 		}
 	}
