@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import { site } from '../data/site';
+import me from '../assets/me.png';
 import { techIcons } from '../data/tech-icons';
 
 const count = techIcons.length;
@@ -9,9 +11,19 @@ const count = techIcons.length;
 	<div class="container intro">
 		<!-- Avatar con le tecnologie che usi disposte in cerchio intorno -->
 		<div class="avatar-wrap">
-			<div class="avatar" aria-hidden="true">
-				<!-- Sostituisci con la tua foto o un'illustrazione: <Image src={foto} alt="" /> da astro:assets -->
-				<span>{site.initials}</span>
+			<div class="avatar">
+				<!-- Astro converte la foto in WebP e la ridimensiona durante la build -->
+				<Image
+					src={me}
+					alt={`Foto di ${site.name}`}
+					width={480}
+					widths={[240, 480]}
+					sizes="240px"
+					format="webp"
+					quality={80}
+					loading="eager"
+					fetchpriority="high"
+				/>
 			</div>
 			<ul class="orbit" aria-label="Tecnologie che uso">
 				{
@@ -125,18 +137,22 @@ const count = techIcons.length;
 		margin: 2.5rem 0 3rem;
 	}
 
+	/* Foto rotonda con un bordo sfumato verde-viola */
 	.avatar {
 		width: 100%;
 		height: 100%;
+		padding: 5px;
 		border-radius: 50%;
-		display: grid;
-		place-items: center;
 		background: linear-gradient(135deg, var(--accent), var(--accent-2));
 		box-shadow: 0 0 60px -10px rgba(94, 234, 212, 0.55);
-		font-family: var(--mono);
-		font-weight: 800;
-		font-size: calc(var(--size) / 3.5);
-		color: var(--bg);
+	}
+
+	.avatar img {
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		object-fit: cover;
+		object-position: 50% 25%;
 	}
 
 	.orbit {
