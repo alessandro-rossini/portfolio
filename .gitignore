@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# foto originali dell'iPhone (pesanti e con i metadati, es. posizione GPS)
+*.heic
+*.HEIC
