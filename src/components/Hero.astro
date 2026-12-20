@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import me from '../assets/me.jpg';
 import { techIcons } from '../data/tech-icons';
+import TechIcon from './TechIcon.astro';
 
 const count = techIcons.length;
 ---
@@ -27,13 +28,10 @@ const count = techIcons.length;
 			</div>
 			<ul class="orbit" aria-label="Tecnologie che uso">
 				{
-					techIcons.map((t, i) => (
-						<li style={`--angle: ${(360 / count) * i - 90}deg; --delay: ${i * -0.7}s`} title={t.name}>
+					techIcons.map((name, i) => (
+						<li style={`--angle: ${(360 / count) * i - 90}deg; --delay: ${i * -0.7}s`}>
 							<span class="tech">
-								<svg viewBox="0 0 24 24" width="22" height="22" fill={t.color} aria-hidden="true">
-									<path d={t.path} />
-								</svg>
-								<span class="sr-only">{t.name}</span>
+								<TechIcon name={name} size={44} focusable={false} />
 							</span>
 						</li>
 					))
@@ -173,14 +171,14 @@ const count = techIcons.length;
 	}
 
 	.tech {
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
+		display: block;
 		border-radius: 12px;
-		background: var(--bg-soft);
-		border: 1px solid var(--border);
 		box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.8);
+	}
+
+	/* L'icona sotto il mouse va sopra le altre, così il chip si legge */
+	.orbit li:hover {
+		z-index: 2;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -194,15 +192,6 @@ const count = techIcons.length;
 		50% {
 			translate: 0 -8px;
 		}
-	}
-
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	/* ---------- Testi ---------- */

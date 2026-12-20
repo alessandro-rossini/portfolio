@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import TechIcon from './TechIcon.astro';
 
 interface Props {
 	project: CollectionEntry<'projects'>;
@@ -21,8 +22,13 @@ const { title, summary, category, tech, emoji } = project.data;
 		</button>
 	</h3>
 	<p>{summary}</p>
-	<ul class="tags">
-		{tech.slice(0, 3).map((t) => <li>{t}</li>)}
+	<!-- Sopra il link che copre la card, così il chip appare; il clic apre comunque il progetto -->
+	<ul class="tech" data-open={`dialog-${project.id}`} aria-label="Tecnologie">
+		{tech.map((t) => (
+			<li>
+				<TechIcon name={t} size={38} focusable={false} />
+			</li>
+		))}
 	</ul>
 	<span class="more" aria-hidden="true">Approfondisci →</span>
 </article>
@@ -95,6 +101,22 @@ const { title, summary, category, tech, emoji } = project.data;
 		color: var(--muted);
 		font-size: 0.97rem;
 		flex: 1;
+	}
+
+	.tech {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.tech :global(.tech-icon) {
+		cursor: pointer;
 	}
 
 	.more {

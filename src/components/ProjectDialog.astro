@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
+import TechIcon from './TechIcon.astro';
 
 interface Props {
 	project: CollectionEntry<'projects'>;
@@ -26,8 +27,12 @@ const { title, summary, category, year, tech, emoji, github, demo } = project.da
 			</div>
 		</header>
 		<p class="summary">{summary}</p>
-		<ul class="tags">
-			{tech.map((t) => <li>{t}</li>)}
+		<ul class="tech" aria-label="Tecnologie">
+			{tech.map((t) => (
+				<li>
+					<TechIcon name={t} size={42} />
+				</li>
+			))}
 		</ul>
 
 		<div class="body">
@@ -213,5 +218,14 @@ const { title, summary, category, year, tech, emoji, github, demo } = project.da
 
 	.pager button:hover {
 		text-decoration: underline;
+	}
+
+	.tech {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 </style>

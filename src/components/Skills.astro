@@ -1,6 +1,6 @@
 ---
 import { skillGroups } from '../data/site';
-import { skillIcons } from '../data/skill-icons';
+import TechIcon from './TechIcon.astro';
 ---
 
 <section id="skills" class="section">
@@ -15,21 +15,11 @@ import { skillIcons } from '../data/skill-icons';
 						<div class="icon" aria-hidden="true">{g.icon}</div>
 						<h3>{g.title}</h3>
 						<ul class="icons">
-							{g.items.map((name) => {
-								const icon = skillIcons[name];
-								return (
-									<li tabindex="0" aria-label={name}>
-										{icon ? (
-											<svg viewBox={icon.viewBox} width="26" height="26" fill={icon.color} aria-hidden="true">
-												<path d={icon.path} />
-											</svg>
-										) : (
-											<span class="fallback" aria-hidden="true">{name.slice(0, 2)}</span>
-										)}
-										<span class="chip" aria-hidden="true">{name}</span>
-									</li>
-								);
-							})}
+							{g.items.map((name) => (
+								<li>
+									<TechIcon name={name} />
+								</li>
+							))}
 						</ul>
 						</article>
 					</div>
@@ -72,7 +62,7 @@ import { skillIcons } from '../data/skill-icons';
 		margin-bottom: 1rem;
 	}
 
-	/* Icone delle tecnologie: il nome compare in un chip sotto al passaggio del mouse */
+	/* Icone delle tecnologie: vedi TechIcon.astro */
 	.icons {
 		display: flex;
 		flex-wrap: wrap;
@@ -80,70 +70,5 @@ import { skillIcons } from '../data/skill-icons';
 		list-style: none;
 		margin: 0;
 		padding: 0;
-	}
-
-	.icons li {
-		position: relative;
-		display: grid;
-		place-items: center;
-		width: 2.9rem;
-		height: 2.9rem;
-		border-radius: 12px;
-		background: var(--bg-soft);
-		border: 1px solid var(--border);
-		cursor: default;
-		transition:
-			border-color 0.2s,
-			translate 0.2s;
-	}
-
-	.icons li:hover,
-	.icons li:focus-visible {
-		border-color: var(--accent);
-		translate: 0 -3px;
-		outline: none;
-		z-index: 2;
-	}
-
-	.fallback {
-		font-family: var(--mono);
-		font-weight: 700;
-		color: var(--text);
-	}
-
-	.chip {
-		position: absolute;
-		top: calc(100% + 0.55rem);
-		left: 50%;
-		z-index: 5;
-		translate: -50% -4px;
-		padding: 0.2rem 0.65rem;
-		border-radius: 999px;
-		background: var(--text);
-		color: var(--bg);
-		font-size: 0.78rem;
-		font-weight: 600;
-		white-space: nowrap;
-		opacity: 0;
-		pointer-events: none;
-		transition:
-			opacity 0.2s,
-			translate 0.2s;
-	}
-
-	.chip::before {
-		content: '';
-		position: absolute;
-		bottom: 100%;
-		left: 50%;
-		translate: -50% 0;
-		border: 5px solid transparent;
-		border-bottom-color: var(--text);
-	}
-
-	.icons li:hover .chip,
-	.icons li:focus-visible .chip {
-		opacity: 1;
-		translate: -50% 0;
 	}
 </style>
