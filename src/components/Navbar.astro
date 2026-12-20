@@ -78,15 +78,14 @@ const prefix = isHome ? '' : '/';
 </script>
 
 <style>
+	/* Barra "sospesa": una pillola staccata dai bordi della pagina */
 	.navbar {
 		position: sticky;
 		top: 0;
 		z-index: 50;
 		height: var(--nav-h);
-		/* Sfondo quasi pieno invece di backdrop-filter: blur, che ricalcola la sfocatura
-		   a ogni pixel di scroll ed è la causa più comune di scatti */
-		background: rgba(11, 17, 32, 0.94);
-		border-bottom: 1px solid var(--border);
+		padding-top: 12px;
+		pointer-events: none;
 	}
 
 	.nav-inner {
@@ -94,6 +93,12 @@ const prefix = isHome ? '' : '/';
 		display: flex;
 		align-items: center;
 		gap: 1.5rem;
+		padding-inline: 1rem;
+		background: rgba(17, 26, 46, 0.92);
+		border: 1px solid var(--border);
+		border-radius: 18px;
+		box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+		pointer-events: auto;
 	}
 
 	.brand {

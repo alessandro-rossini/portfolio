@@ -8,6 +8,8 @@ export const site = {
 	description:
 		'Portfolio di Alessandro Rossini, studente di Informatica all’Università di Pisa: app mobile, web e architetture cloud.',
 	location: 'Pisa, Italia',
+	// Frasi che si scrivono e cancellano da sole sotto il nome nella hero
+	roles: ['Studente di Informatica a Pisa', 'Sviluppo app Android e React Native', 'Futuro solution architect'],
 	email: 'ciao@alessandro-rossini.dev', // fittizia
 	linkedin: 'https://www.linkedin.com/in/alessandro-rossini', // fittizio
 	github: 'https://github.com/alessandro-rossini', // fittizio

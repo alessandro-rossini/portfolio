@@ -1,26 +1,94 @@
 ---
 import { site } from '../data/site';
+import { techIcons } from '../data/tech-icons';
+import Icon from './Icon.astro';
+
+const count = techIcons.length;
 ---
 
 <section id="home" class="hero">
 	<div class="container intro">
-		<p class="hello">Ciao, sono</p>
-		<h1>{site.name}<span class="dot">.</span></h1>
-		<p class="tagline">
-			{site.role} a Pisa. {site.tagline}
+		<!-- Avatar con le tecnologie che usi disposte in cerchio intorno -->
+		<div class="avatar-wrap">
+			<div class="avatar" aria-hidden="true">
+				<!-- Sostituisci con la tua foto o un'illustrazione: <Image src={foto} alt="" /> da astro:assets -->
+				<span>{site.initials}</span>
+			</div>
+			<ul class="orbit" aria-label="Tecnologie che uso">
+				{
+					techIcons.map((t, i) => (
+						<li style={`--angle: ${(360 / count) * i - 90}deg; --delay: ${i * -0.7}s`} title={t.name}>
+							<span class="tech">
+								<svg viewBox="0 0 24 24" width="22" height="22" fill={t.color} aria-hidden="true">
+									<path d={t.path} />
+								</svg>
+								<span class="sr-only">{t.name}</span>
+							</span>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<h1>Ciao! Sono <span class="name">{site.name.split(' ')[0]}</span></h1>
+
+		<p class="typed" aria-label={site.roles.join('. ')}>
+			<span class="prompt" aria-hidden="true">&gt;</span>
+			<span class="typed-text" aria-hidden="true" data-roles={JSON.stringify(site.roles)}>{site.roles[0]}</span>
+			<span class="cursor" aria-hidden="true"></span>
 		</p>
+
 		<div class="actions">
 			<a class="btn btn-primary" href="#projects">Guarda i progetti</a>
 			<a class="btn" href="#contact">Contattami</a>
 		</div>
+
+		<ul class="socials">
+			<li><a href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" size={20} /></a></li>
+			<li><a href={site.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" size={20} /></a></li>
+			<li><a href={`mailto:${site.email}`} aria-label="Email"><Icon name="email" size={20} /></a></li>
+		</ul>
 	</div>
-	<a class="scroll-hint" href="#about" aria-label="Scorri alla sezione Chi sono">
-		<span>Scorri</span>
-		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-			<path d="M12 5v14M5 12l7 7 7-7"></path>
-		</svg>
-	</a>
 </section>
+
+<script>
+	// Effetto macchina da scrivere: scrive una frase, la cancella, passa alla successiva.
+	const el = document.querySelector<HTMLElement>('.typed-text');
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (el && !reduce) {
+		const roles: string[] = JSON.parse(el.dataset.roles ?? '[]');
+		let role = 0;
+		let chars = roles[0].length;
+		let deleting = true;
+		const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+		(async function loop() {
+			await wait(1800);
+			while (true) {
+				const text = roles[role];
+				if (deleting) {
+					chars--;
+					if (chars <= 0) {
+						deleting = false;
+						role = (role + 1) % roles.length;
+						await wait(300);
+					}
+				} else {
+					chars++;
+					if (chars >= roles[role].length) {
+						deleting = true;
+						el.textContent = roles[role];
+						await wait(2200);
+						continue;
+					}
+				}
+				el.textContent = (deleting ? text : roles[role]).slice(0, chars);
+				await wait(deleting ? 30 : 65);
+			}
+		})();
+	}
+</script>
 
 <style>
 	.hero {
@@ -28,78 +96,197 @@ import { site } from '../data/site';
 		min-height: calc(100svh - var(--nav-h));
 		display: grid;
 		align-items: center;
+		padding-block: 3rem 4rem;
 		overflow: hidden;
 	}
 
-	/* Bagliore di sfondo */
+	/* Bagliore viola dietro l'avatar */
 	.hero::before {
 		content: '';
 		position: absolute;
-		inset: -20% -10% auto auto;
-		width: 60vmax;
-		height: 60vmax;
-		background: radial-gradient(circle, rgba(167, 139, 250, 0.18), transparent 60%);
+		left: 50%;
+		top: 8%;
+		width: 70vmax;
+		height: 70vmax;
+		translate: -50% -30%;
+		background: radial-gradient(circle, rgba(167, 139, 250, 0.22), transparent 55%);
 		pointer-events: none;
 	}
 
-	.hello {
+	.intro {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+
+	/* ---------- Avatar e icone in cerchio ---------- */
+	.avatar-wrap {
+		--size: clamp(170px, 26vw, 240px);
+		--radius: calc(var(--size) / 2 + 34px);
+		position: relative;
+		width: var(--size);
+		height: var(--size);
+		margin: 2.5rem 0 3rem;
+	}
+
+	.avatar {
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: linear-gradient(135deg, var(--accent), var(--accent-2));
+		box-shadow: 0 0 60px -10px rgba(94, 234, 212, 0.55);
 		font-family: var(--mono);
-		color: var(--accent);
-		margin-bottom: 0.5rem;
+		font-weight: 800;
+		font-size: calc(var(--size) / 3.5);
+		color: var(--bg);
 	}
 
+	.orbit {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.orbit li {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		/* Ogni icona è ruotata del suo angolo e spinta in fuori di --radius */
+		transform: rotate(var(--angle)) translate(var(--radius)) rotate(calc(var(--angle) * -1));
+		translate: -50% -50%;
+	}
+
+	.tech {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		background: var(--bg-soft);
+		border: 1px solid var(--border);
+		box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.8);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.tech {
+			animation: float 4.5s ease-in-out infinite;
+			animation-delay: var(--delay);
+		}
+	}
+
+	@keyframes float {
+		50% {
+			translate: 0 -8px;
+		}
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* ---------- Testi ---------- */
 	h1 {
-		font-size: clamp(2.8rem, 9vw, 5.5rem);
+		font-size: clamp(2.6rem, 8vw, 5rem);
 		letter-spacing: -0.03em;
-		margin-bottom: 1rem;
+		margin-bottom: 0.75rem;
 	}
 
-	.dot {
+	.name {
 		color: var(--accent);
+		text-shadow: 0 0 28px rgba(94, 234, 212, 0.55);
 	}
 
-	.tagline {
-		font-size: clamp(1.1rem, 2.5vw, 1.4rem);
-		color: var(--muted);
-		max-width: 38ch;
+	.typed {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 1.6em;
+		font-family: var(--mono);
+		font-size: clamp(0.95rem, 2.3vw, 1.2rem);
+		letter-spacing: 0.08em;
+		color: #86efac;
 		margin-bottom: 2rem;
+	}
+
+	.prompt {
+		color: var(--accent-2);
+	}
+
+	.cursor {
+		width: 0.55em;
+		height: 1.15em;
+		background: #86efac;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.cursor {
+			animation: blink 1s steps(1) infinite;
+		}
+	}
+
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
 	}
 
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
 		gap: 1rem;
 	}
 
-	.scroll-hint {
-		position: absolute;
-		left: 50%;
-		bottom: 2rem;
-		translate: -50% 0;
+	.socials {
 		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.25rem;
+		gap: 0.75rem;
+		list-style: none;
+		padding: 0;
+		margin: 1.75rem 0 0;
+	}
+
+	.socials a {
+		display: grid;
+		place-items: center;
+		width: 2.6rem;
+		height: 2.6rem;
+		border-radius: 50%;
 		color: var(--muted);
-		font-size: 0.8rem;
-		letter-spacing: 0.3em;
-		text-transform: uppercase;
+		border: 1px solid var(--border);
+		transition:
+			color 0.2s,
+			border-color 0.2s;
 	}
 
-	.scroll-hint:hover {
-		text-decoration: none;
+	.socials a:hover {
 		color: var(--accent);
+		border-color: var(--accent);
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
-		.scroll-hint svg {
-			animation: bounce 1.8s ease-in-out infinite;
+	@media (max-width: 480px) {
+		.avatar-wrap {
+			--radius: calc(var(--size) / 2 + 26px);
 		}
-	}
 
-	@keyframes bounce {
-		50% {
-			transform: translateY(6px);
+		.tech {
+			width: 36px;
+			height: 36px;
+		}
+
+		.tech svg {
+			width: 18px;
+			height: 18px;
 		}
 	}
 </style>
