@@ -23,9 +23,19 @@ export const sections = [
 	{ id: 'contact', label: 'Contatti' },
 ];
 
+// Frase d'apertura di "Chi sono", in evidenza
+export const aboutLead = 'Studio Informatica a Pisa e mi piace progettare app e i sistemi che ci stanno dietro.';
+
 export const about = [
-	'Studio Informatica all’Università di Pisa. Mi piace creare app che posso usare ogni giorno sul mio telefono, e capire come tutti i pezzi dietro (server, database, cloud) lavorano insieme.',
+	'Mi piace creare app che posso usare ogni giorno sul mio telefono, e capire come tutti i pezzi dietro (server, database, cloud) lavorano insieme.',
 	'Durante la triennale ho scelto gli esami di sviluppo di app mobili e web, e il prossimo passo è la laurea magistrale in ICT Solutions Architect: voglio imparare a progettare sistemi completi, non solo a scriverne il codice.',
+];
+
+// "In questo momento": cosa stai facendo adesso. Aggiornalo ogni tanto, fa capire che il sito è vivo.
+export const now = [
+	{ emoji: '📚', text: 'Preparo gli esami di Cloud computing e Laboratorio di basi di dati' },
+	{ emoji: '🎓', text: 'Mi preparo alla magistrale in ICT Solutions Architect' },
+	{ emoji: '💼', text: 'Cerco un part-time come sviluppatore da affiancare allo studio' },
 ];
 
 // Hobby: tre o quattro bastano. Skate è vero, gli altri sono FITTIZI: sostituiscili con i tuoi.
