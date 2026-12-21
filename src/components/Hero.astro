@@ -160,6 +160,7 @@ const count = techIcons.length;
 
 	.orbit {
 		--icon-size: 44px;
+		--orbit-time: 40s; /* durata di un giro completo */
 		position: absolute;
 		inset: 0;
 		margin: 0;
@@ -188,15 +189,35 @@ const count = techIcons.length;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
+		/* Tutto il cerchio di icone gira lentamente intorno alla foto… */
+		.orbit {
+			animation: orbit-spin var(--orbit-time) linear infinite;
+		}
+
+		/* …e ogni icona gira al contrario alla stessa velocità, così resta dritta */
 		.tech {
-			animation: float 4.5s ease-in-out infinite;
-			animation-delay: var(--delay);
+			animation:
+				float 4.5s ease-in-out infinite,
+				orbit-spin var(--orbit-time) linear infinite reverse;
+			animation-delay: var(--delay), 0s;
+		}
+
+		/* Passando sopra un'icona il giro si ferma, così si legge il nome */
+		.orbit:has(li:hover),
+		.orbit:has(li:hover) .tech {
+			animation-play-state: paused;
 		}
 	}
 
 	@keyframes float {
 		50% {
 			translate: 0 -8px;
+		}
+	}
+
+	@keyframes orbit-spin {
+		to {
+			rotate: 360deg;
 		}
 	}
 
