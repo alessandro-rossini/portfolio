@@ -1,0 +1,47 @@
+---
+// Pillola con icona e nome di una tecnologia, sempre leggibile (usata nei progetti).
+import { skillIcons } from '../data/skill-icons';
+
+interface Props {
+	name: string;
+	/** "sm" nelle card, "md" nel modale */
+	size?: 'sm' | 'md';
+}
+
+const { name, size = 'md' } = Astro.props;
+const icon = skillIcons[name];
+const px = size === 'sm' ? 15 : 18;
+---
+
+<span class:list={['tech-pill', size]}>
+	{
+		icon && (
+			<svg viewBox={icon.viewBox} width={px} height={px} fill={icon.color} aria-hidden="true">
+				<path d={icon.path} />
+			</svg>
+		)
+	}
+	{name}
+</span>
+
+<style>
+	.tech-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.4rem 0.8rem;
+		border-radius: 10px;
+		background: var(--bg-soft);
+		border: 1px solid var(--border);
+		font-size: 0.9rem;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	.tech-pill.sm {
+		gap: 0.35rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: 8px;
+		font-size: 0.8rem;
+	}
+</style>

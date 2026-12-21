@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
-import TechIcon from './TechIcon.astro';
+import TechPill from './TechPill.astro';
 
 interface Props {
 	project: CollectionEntry<'projects'>;
@@ -30,7 +30,7 @@ const { title, summary, category, year, tech, emoji, github, demo } = project.da
 		<ul class="tech" aria-label="Tecnologie">
 			{tech.map((t) => (
 				<li>
-					<TechIcon name={t} size={42} />
+					<TechPill name={t} />
 				</li>
 			))}
 		</ul>
@@ -223,7 +223,7 @@ const { title, summary, category, year, tech, emoji, github, demo } = project.da
 	.tech {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.55rem;
+		gap: 0.5rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
